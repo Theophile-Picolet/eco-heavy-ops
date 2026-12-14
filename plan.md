@@ -1,125 +1,43 @@
-# Plan d'Action — Éco-conception heavy-ops
+# Plan d'action — sprint 0 (juin-juillet 2026)
 
-## Stratégie globale
+> Rôle de ce fichier : ce qui était **prévu** avant les modifications (US retenues, ordre, résultats attendus).
+> Ce qui a été **obtenu** est dans [audit-final.md](./audit-final.md). La suite est planifiée dans la [roadmap 6 mois](./cadrage/03-roadmap-6-mois.md).
 
-**Gain max → Modifications → Minification final**
+## 1. Stratégie
 
-Ordre d'exécution optimisé pour maximiser les gains mesurables et éviter les doubles modifications.
+Corriger d'abord les mauvaises pratiques signalées par l'[audit initial](./audit-initial.md), du plus gros gain attendu au plus petit,
+et garder la minification pour la fin afin d'éviter de refaire le travail.
 
----
+## 2. US retenues, ordre et modifications prévues
 
-## User Stories sélectionnées
-
-### US1 ✅ Supprimer le code mort (Unused JavaScript)
-
-- **Gain:** -736 KiB (40% JS inutilisé)
-- **Impact Lighthouse:** +5 points Performance (88 → 93)
-- **Justification audit:** Lighthouse signale 736 KiB de code inutilisé
-- **Statut:** ✅ Complété
-- **Modifications réalisées:**
-  - Suppression `App.tsx` (passe-plat inutile)
-  - Suppression `styles.css` (passe-plat inutile)
-  - Imports directs dans `main.tsx`
-  - Configuration `manualChunks` vendor dans `vite.config.ts` → séparation React du code app
-
----
-
-### US2 Configurer gestion du cache (Cache-Control + ETag)
-
-- **Gain:** Réduire requêtes réseau de 40-60%
-- **Impact EcoIndex:** +5-10% sur tous les scores
-- **Justification audit:** 6/13 ressources statiques sans cache-control
-- **Modifications prévues:**
-  - Assets JS/CSS (avec hash) → `Cache-Control: max-age=31536000, immutable`
-  - Assets sans hash (images, fonts) → `Cache-Control: max-age=86400` + ETag
-  - API endpoints (`/api/records`, `/api/settings`, `/api/analytics`) → `Cache-Control: max-age=31536000` + ETag (données statiques)
-  - Dashboard API → `Cache-Control: no-cache` + ETag + ajustement polling 5s → 5min
-  - Session → `Cache-Control: no-store` (donnée sensible)
-  - Suppression `generatedAt` du dashboard pour stabiliser ETag
-- **Stratégie polling:** 5 min pour dashboard temps réel + ETag pour 304 Not Modified
-
----
-
-### US3 Compression des ressources (Gzip + Brotli)
-
-- **Gain:** -50% taille fichiers statiques
-- **Impact Lighthouse:** +3-4 points Performance
-- **Justification audit:** 0% compression actuellement, 13/14 fichiers non minifiés
-- **Modifications prévues:**
-  - Configurer Gzip niveau 6 sur serveur Express
-  - Configurer Brotli pour contenu texte (JS, CSS, JSON)
-  - Validation: 100% ressources compressées
-  - Critère succès: gain ~50% en taille validé
-
----
-
-## Modifications prévues par fichier
-
-| Fichier | US | Modifications |
-|---|---|---|
-| `backend/src/index.ts` | US2, US3 | Headers Cache-Control, compression Gzip/Brotli |
-| `frontend/vite.config.ts` | US1 | ✅ `manualChunks` vendor |
-| `frontend/src/main.tsx` | US1 | ✅ Imports directs OpsApp + ops.css |
-| `frontend/src/OpsApp.tsx` | US2 | Ajustement polling 5s → 5min, suppression `generatedAt` |
-
----
-
-## Ordre de réalisation
-
-```
-1️⃣ US1 — Code mort (COMPLÉTÉ)
-   └─ manualChunks vendor configured
-
-2️⃣ US2 — Cache-Control + ETag
-   ├─ Headers statiques (assets, API)
-   ├─ ETag sur ressources
-   └─ Ajustement polling
-
-3️⃣ US3 — Compression Gzip + Brotli
-   ├─ Configuration serveur
-   └─ Validation compression
-```
-
----
-
-## Résultats attendus (consolidés)
-
-### Lighthouse Performance
-| Métrique | Avant | Après | Gain |
-|---|---|---|---|
-| Performance | 88/100 | 93+/100 | +5 points (US1 + US3) |
-| SEO | 82/100 | 82/100 | Inchangé (US6 non implémentée) |
-
-### EcoIndex
-| Page | Avant | Après | Gain eau | Gain GES |
+| Ordre | US | Problème relevé à l'audit initial | Modifications prévues | Résultat attendu |
 |---|---|---|---|---|
-| Dashboard | C (2.48 cl) | B+ (1.90 cl) | -23% | -20% |
-| Table | A (2.00 cl) | A (1.80 cl) | -10% | -8% |
-| Analytics | A (1.92 cl) | A (1.75 cl) | -9% | -7% |
-| Settings | A (1.89 cl) | A (1.70 cl) | -10% | -8% |
+| 1 | US1 Découpage du bundle | « 736 KiB de JS inutilisé » | Supprimer les fichiers passe-plat, isoler les bibliothèques dans un fichier `vendor` | Lighthouse Performance +5 |
+| 2 | US2 Cache + polling | 6/13 ressources sans cache, 4 API rappelées toutes les 5 s | En-têtes Cache-Control / ETag, polling plus espacé | −40 à −60 % de requêtes |
+| 3 | US3 Compression | 0 % des ressources compressées | gzip / Brotli côté serveur | −50 % de volume transféré |
+| 4 | US4 Pages à la demande | Dashboard : 31 requêtes, 2 316 Ko, 366 éléments DOM | `React.lazy` par page | Dashboard C → B, 31 → 15 requêtes |
+| 5 | US5 Throttle / debounce | Appels répétés | Utilitaires `throttle` / `debounce` | −30 à −50 % d'appels redondants |
+| 6 | US6 SEO | Pas de meta description, robots.txt invalide (17 erreurs) | robots.txt, sitemap, meta par page | SEO 82 → 95 |
+| — | US7 HTTP/2 Server Push | Ressources en HTTP/1 | — | Non retenue pour ce sprint |
+| — | US8 Minification | 8/9 fichiers non minifiés | À faire en dernier | Fichiers minifiés |
 
-### Gains mesurables
-- **Taille bundle:** 163 Ko (vendor) + 18 Ko (app) ← séparation complète
-- **Compression:** 0% → 100% ressources compressées (gain ~50% en transfert)
-- **Requêtes réseau:** Réduction 40-60% via cache headers
-- **Temps chargement:** 30-40% plus rapide (cache + compression)
+Le détail de chaque US (KPI, critère de réussite, priorité) est dans le [backlog](./backlog.md).
 
----
+## 3. Objectifs chiffrés du sprint
 
-## Critères de succès
+| Indicateur | Initial | Objectif |
+|---|---:|---:|
+| Lighthouse Performance | 88 | 95 |
+| Lighthouse SEO | 82 | 95 |
+| EcoIndex Dashboard | C (67,27) | B |
+| EcoIndex Table / Analytics / Settings | A | A, score ≥ 90 |
+| Requêtes Dashboard | 31 | 15 |
+| Poids Dashboard | 2 316 Ko | 800 Ko |
+| DOM Dashboard | 366 | 200 |
+| Ressources compressées / minifiées | 0 % / 1 sur 9 | 100 % / 100 % |
 
-- ✅ Application continue de fonctionner
-- ✅ Aucune régression fonctionnelle
-- ✅ Gains mesurés via Lighthouse + EcoIndex avant/après
-- ✅ Cache correctement configuré (validé via DevTools Network)
-- ✅ Compression 100% sur assets statiques
-- ✅ Polling dashboard stable à 5 min
+## 4. Vérifications prévues pour chaque modification
 
----
-
-## Timeline
-
-- **Phase 1 (complétée):** US1 — code mort
-- **Phase 2 (en cours):** US2 — cache headers
-- **Phase 3 (à venir):** US3 — compression
-- **Phase 4 (optionnelle):** US4-8 si temps permit
+- L'application continue de fonctionner (connexion, dashboard, table, analytics, paramètres).
+- Le besoin utilisateur reste satisfait.
+- Le gain est mesuré avec les mêmes outils qu'à l'audit initial.
