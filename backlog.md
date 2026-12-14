@@ -2,94 +2,225 @@
 
 ## Contexte du projet
 
-Le projet represente un outil interne avec login, dashboard, table volumineuse, analytics et parametres.
+Le projet représente un outil interne avec login, dashboard, table volumineuse, analytics et paramètres.
 
-## Format attendu
+> Rôle de ce fichier : **ce qu'il faut faire** (user stories, priorité, effort, statut).
+> Chaque US est reliée à un mécanisme d'impact M1-M6 de l'[ACV flash](./cadrage/01-uf-acv-flash.md).
+> Résultats des US réalisées : [audit-final.md](./audit-final.md#3-changements-effectués-et-gain-de-chaque-us) · planning : [roadmap](./cadrage/03-roadmap-6-mois.md) · KPI : [cadrage/04](./cadrage/04-kpi.md).
 
-Completer au minimum 3 user stories.
-Remplacer chaque champ entre crochets par votre contenu.
+## Vue d'ensemble et priorisation
 
-## User story 1 - Supprimer le code mort (Unused JavaScript)
+| US | Titre | Mécanisme | Statut | Priorité | Impact | Effort |
+|---|---|---|---|---|---|---|
+| US1 | Découpage du bundle (vendor) | M5 | ✅ Réalisée | — | Moyen | Faible |
+| US2 | Cache HTTP + polling 5 s → 5 min | M1 | ✅ Réalisée → US16 | — | Fort | Faible |
+| US3 | Compression des réponses | M5 | 🟡 Partielle → US16 | — | Moyen | Faible |
+| US4 | Chargement des pages à la demande | M3 | 🟡 Partielle → US12 | — | Faible | Faible |
+| US5 | Throttling / debouncing | M1 | 🟡 Partielle → US11 | — | Faible | Faible |
+| US6 | SEO (robots, sitemap, meta) | — | ✅ Réalisée, **hors périmètre** | Basse | Nul | Faible |
+| US7 | HTTP/2 Server Push | — | ❌ Abandonnée | — | — | — |
+| US8 | Minification JS/CSS | M5 | ⚪ Sans objet (native au build) | — | — | — |
+| **US9** | Protocole de mesure reproductible | Tous | 🔜 À faire | **Haute** | Indirect | 2 j |
+| **US16** | Fiabiliser cache et compression | M1, M5 | 🔜 À faire | **Haute** | Fort | 2 j |
+| **US11** | Rafraîchissement ciblé et conditionnel | M1, M3 | 🔜 À faire | **Haute** | Fort | 3 j |
+| **US10** | Pagination serveur et dossiers allégés | M2 | 🔜 À faire | **Haute** | Fort | 4 j |
+| **US14** | Sobriété fonctionnelle (graphiques, logs) | M2, M4 | 🔜 À faire | Moyenne | Fort | 3 j |
+| **US13** | Agrégats côté serveur, moins de re-renders | M3 | 🔜 À faire | Moyenne | Moyen | 3 j |
+| **US12** | Vrai découpage du code par page | M3 | 🔜 À faire | Moyenne | Moyen | 3 j |
+| **US17** | Budget de performance « poste ancien » | M3, M4 | 🔜 À faire | Moyenne | Fort (indirect) | 2 j |
+| **US15** | Logs serveur sobres | M6 | 🔜 À faire | Basse | Faible | 0,5 j |
+| **US18** | Feuille de style d'impression | M4 | 🔜 À faire | Basse | Faible | 0,5 j |
 
-- Contexte: En tant que visiteur, je souhaite que la page se charge rapidement afin de profiter pleinement de la navigation sans ralentissement.
-- Objectif: Réduire le code JavaScript inutilisé de 736 KiB (gain de 40% sur le JS total) et améliorer Lighthouse Performance de +5 points.
-- Bonne pratique d eco-conception ciblee: Optimisation des ressources / Tree-shaking et suppression du code mort.
-- KPI associe: Taille bundle JS, Lighthouse Performance score (88 → 93), pourcentage code inutilisé.
-- Repo ou ecran concerne: Tous les fichiers JS du projet, bundle Webpack/Vite, tous les écrans (dashboard, table, analytics, settings).
-- Critere de reussite: Code mort supprimé via audit Lighthouse, Lighthouse Performance +5 points minimum, aucune régression fonctionnelle, tree-shaking validé.
-- Niveau de priorite: Haute
+### Matrice impact / effort (US restant à faire)
 
-## User story 2 - Configurer la gestion du cache (Cache-Control + ETag)
+| | **Effort faible (≤ 2 j)** | **Effort moyen (3-4 j)** |
+|---|---|---|
+| **Impact fort** | US16, US9 (prérequis) → *à faire d'abord* | US11, US10, US14 → *cœur de la roadmap* |
+| **Impact moyen / indirect** | US17 | US12, US13 |
+| **Impact faible** | US15, US18 → *si le temps le permet* | — |
 
-- Contexte: En tant que visiteur régulier, je souhaite que le site se charge plus rapidement lors de mes visites répétées afin d'économiser ma bande passante et mon temps.
-- Objectif: Réduire les requêtes réseau de 40-60% et améliorer EcoIndex de +5-10% sur tous les scores.
-- Bonne pratique d eco-conception ciblee: Gestion optimale du cache / Cache-Control headers et validation ETag.
-- KPI associe: Nombre requêtes réseau, EcoIndex global, temps réponse serveur, bfcache (back/forward cache) activation.
-- Repo ou ecran concerne: Configuration serveur, assets statiques (CSS, JS, images), API endpoints, tous les écrans.
-- Critere de reussite: Cache-Control configuré (1 an pour assets, 5 min pour API), ETag validé, bfcache fonctionnel, 40-60% réduction requêtes mesurée.
-- Niveau de priorite: Haute
+Effort total restant : **≈ 23 jours** de développement + **≈ 4 jours** de mesure et de bilan = **≈ 27 jours sur 6 mois** (≈ 1 jour par semaine pour un développeur).
+Répartition par mois : [roadmap](./cadrage/03-roadmap-6-mois.md).
 
-## User story 3 - Compression des ressources (Gzip + Brotli)
+---
 
-- Contexte: En tant que visiteur sur une connexion lente ou avec des données limitées, je souhaite que le site se charge rapidement afin de pouvoir accéder au contenu sans consommer ma bande passante.
-- Objectif: Réduire la taille des ressources de 50% via compression Gzip/Brotli et améliorer Lighthouse Performance de +3-4 points.
-- Bonne pratique d eco-conception ciblee: Compression des ressources / Gzip niveau 6 + Brotli pour contenu texte.
-- KPI associe: Taille ressources téléchargées, Lighthouse Performance score, taux compression (0% → 100%).
-- Repo ou ecran concerne: Configuration serveur, tous les assets (CSS, JS, HTML, images SVG), tous les écrans.
-- Critere de reussite: Gzip configuré (niveau 6), Brotli activé pour texte, 100% ressources compressées, gain ~50% en taille validé, aucune perte fonctionnelle.
-- Niveau de priorite: Haute
+## US du sprint 0 (juin-juillet 2026)
 
-## User story 4 - Code splitting & Lazy loading Dashboard
+Gain obtenu et limites de chaque US : résultat dans l'[audit final](./audit-final.md#3-changements-effectués-et-gain-de-chaque-us).
 
-- Contexte: En tant que utilisateur du dashboard, je souhaite que la page d'accueil se charge rapidement afin de commencer à travailler sans attendre le chargement de tous les éléments.
-- Objectif: Réduire le Dashboard de 2316 Ko → 800 Ko (-65%), réduire requêtes de 31 → 15 (-52%), passer EcoIndex de C → B.
-- Bonne pratique d eco-conception ciblee: Code splitting par route / Lazy loading composants / Virtual scrolling pour grandes listes.
-- KPI associe: Taille page Dashboard, nombre requêtes, DOM elements (366 → 200), EcoIndex Dashboard (C → B), Lighthouse Performance.
-- Repo ou ecran concerne: Page Dashboard (accueil), composants principaux, API data loading.
-- Critere de reussite: Code splitting déployé (React.lazy), Intersection Observer pour lazy load, DOM réduit à 200 éléments, requêtes 31 → 15, EcoIndex Dashboard ≥ B.
-- Niveau de priorite: Haute
+## User story 1 - Découpage du bundle (vendor chunk)
 
-## User story 5 - Throttling & Debouncing des requêtes HTTP
+- Contexte: En tant qu'utilisateur, je souhaite ne pas re-télécharger toute l'application à chaque mise à jour afin que l'outil reste rapide et sobre.
+- Objectif: Séparer les bibliothèques (React, Router) du code applicatif pour qu'elles restent en cache entre deux déploiements.
+- Bonne pratique d eco-conception ciblee: Découpage du bundle et cache long des fichiers stables.
+- KPI associe: JS re-téléchargé à chaque déploiement.
+- Repo ou ecran concerne: `frontend/vite.config.ts`, `frontend/src/main.tsx`.
+- Critere de reussite: Fichier `vendor` séparé et stable, fichiers passe-plat supprimés.
+- Niveau de priorite: Haute — **Statut : réalisée**
 
-- Contexte: En tant que utilisateur effectuant des recherches ou scrollant sur de grandes listes, je souhaite que l'application réponde rapidement à mes interactions afin d'obtenir une expérience fluide.
-- Objectif: Réduire les appels API redondants de 30-50% et diminuer GES et latence réseau.
-- Bonne pratique d eco-conception ciblee: Optimisation des requêtes HTTP / Debouncing + Throttling + Request deduplication.
-- KPI associe: Nombre appels API, latence réseau, GES (gCO2e), consommation eau (cl).
-- Repo ou ecran concerne: Composants avec recherche, scroll infinitif, resize listeners, tous les écrans avec interactions utilisateur.
-- Critere de reussite: Debouncing (500ms) sur recherche, Throttling (1s) sur scroll/resize, request deduplication implémentée, 30-50% réduction appels API validée.
-- Niveau de priorite: Moyenne
+## User story 2 - Cache HTTP et rythme de rafraîchissement
 
-## User story 6 - Optimiser robots.txt & Meta descriptions
+- Contexte: En tant qu'utilisateur qui garde l'outil ouvert toute la journée, je souhaite que l'application ne recharge pas sans cesse les mêmes données afin d'économiser le réseau et mon poste.
+- Objectif: Ajouter des en-têtes de cache et espacer le polling (5 s → 5 min).
+- Bonne pratique d eco-conception ciblee: Cache HTTP, réduction de la fréquence des échanges.
+- KPI associe: Requêtes et volume API par UF (K1, K2).
+- Repo ou ecran concerne: `backend/src/index.ts`, `frontend/src/OpsApp.tsx`.
+- Critere de reussite: Polling à 5 min, en-têtes de cache présents, bonne pratique GreenIT « cache » validée.
+- Niveau de priorite: Haute — **Statut : réalisée** (corrections dans US16)
 
-- Contexte: En tant que visiteur potentiel, je souhaite pouvoir trouver facilement le site dans les résultats de recherche afin de découvrir votre service.
-- Objectif: Améliorer Lighthouse SEO de 82 → 95 points (+13 points).
-- Bonne pratique d eco-conception ciblee: Optimisation SEO / Meta descriptions + robots.txt valide + Open Graph tags.
-- KPI associe: Lighthouse SEO score, erreurs robots.txt, présence meta descriptions, crawlability.
-- Repo ou ecran concerne: robots.txt, fichiers HTML (toutes pages), headers meta.
-- Critere de reussite: robots.txt validé (0 erreurs vs 17 actuelles), meta description sur toutes pages, Open Graph tags ajoutés, Lighthouse SEO ≥ 95.
-- Niveau de priorite: Moyenne
+## User story 3 - Compression des réponses
 
-## User story 7 - Implémenter HTTP/2 Server Push
+- Contexte: En tant qu'utilisateur sur un réseau d'entreprise chargé, je souhaite que les échanges soient légers.
+- Objectif: Compresser les réponses en gzip / Brotli.
+- Bonne pratique d eco-conception ciblee: Compression des ressources texte.
+- KPI associe: Taux de ressources compressées (GreenIT), volume API par UF (K1).
+- Repo ou ecran concerne: `backend/src/index.ts`.
+- Critere de reussite: Réponses JSON et fichiers statiques compressés par le serveur.
+- Niveau de priorite: Haute — **Statut : partielle** (statiques et `Content-Length` dans US16)
 
-- Contexte: En tant que visiteur, je souhaite que le site se charge aussi rapidement que possible afin de profiter d'une expérience fluide sur toutes les connexions.
-- Objectif: Améliorer vitesse chargement de 3-5% via parallelisation des ressources critiques.
-- Bonne pratique d eco-conception ciblee: Optimisation infrastructure / HTTP/2 + Server Push pour ressources critiques.
-- KPI associe: Temps chargement, Lighthouse Performance, waterfall optimisé.
-- Repo ou ecran concerne: Configuration serveur, assets critiques (CSS principal, fonts, JS critique).
-- Critere de reussite: HTTP/2 configuré, server push implémenté pour CSS/fonts critiques, pas de surcharge (push-back), +3-5% vitesse mesurée.
-- Niveau de priorite: Moyenne
+## User story 4 - Chargement des pages à la demande
 
-## User story 8 - Minification JS/CSS (À faire EN DERNIER)
+- Contexte: En tant qu'utilisateur, je souhaite ne charger que le code de l'écran que j'utilise.
+- Objectif: Charger chaque page avec `React.lazy()`.
+- Bonne pratique d eco-conception ciblee: Découpage du code par route.
+- KPI associe: JS chargé au démarrage (K9).
+- Repo ou ecran concerne: `frontend/src/OpsApp.tsx`, `frontend/src/pages/*.tsx`.
+- Critere de reussite: Code de chaque page dans son propre fichier.
+- Niveau de priorite: Moyenne — **Statut : partielle** (fin dans US12)
 
-- Contexte: En tant que visiteur, je souhaite que le site se charge rapidement et efficacement afin de profiter d'une navigation optimale sans délai d'attente.
-- Objectif: Réduire JS/CSS de 757 KiB (-50%) et améliorer Lighthouse Performance de +2-3 points.
-- Bonne pratique d eco-conception ciblee: Minification de ressources / Terser pour JS + cssnano pour CSS + source maps pour debug.
-- KPI associe: Taille JS/CSS, Lighthouse Performance score, source maps validées.
-- Repo ou ecran concerne: Tous les fichiers JS/CSS du projet, configuration build Webpack/Vite.
-- Critere de reussite: Minification en build configurée, source maps présentes, aucun cassage JS, CSS minifié, gain ~757 KiB validé.
-- Niveau de priorite: Basse (après US1-US7)
+## User story 5 - Throttling et debouncing
+
+- Contexte: En tant qu'utilisateur, je souhaite que mes actions ne déclenchent pas d'appels inutiles.
+- Objectif: Limiter la fréquence des appels déclenchés par l'interface.
+- Bonne pratique d eco-conception ciblee: Throttling / debouncing.
+- KPI associe: Appels déclenchés par interaction.
+- Repo ou ecran concerne: `frontend/src/lib/throttle.ts`.
+- Critere de reussite: Utilitaires branchés sur les interactions concernées.
+- Niveau de priorite: Basse — **Statut : partielle** (branchement dans US11)
+
+## User story 6 - SEO (robots.txt, sitemap, meta)
+
+- Contexte: Ajoutée pour corriger les alertes SEO de Lighthouse.
+- Objectif: Lighthouse SEO 82 → 95.
+- Bonne pratique d eco-conception ciblee: Aucune directe.
+- KPI associe: Lighthouse SEO.
+- Repo ou ecran concerne: `backend/public/`, `frontend/src/hooks/`, `GET /api/meta`.
+- Critere de reussite: robots.txt valide, meta description sur chaque page.
+- Niveau de priorite: **Basse — hors périmètre** : outil interne derrière login, pas d'enjeu environnemental. **Statut : réalisée** (appel `/api/meta` à retirer dans US15)
+
+## User story 7 - HTTP/2 Server Push — abandonnée
+
+Technique retirée de Chrome. HTTP/2 se règle au niveau de l'hébergement, hors du périmètre du repo.
+
+## User story 8 - Minification JS/CSS — sans objet
+
+Déjà assurée par le build Vite.
+
+---
+
+## US à réaliser (roadmap janvier-juin 2027)
+
+## User story 9 - Protocole de mesure reproductible
+
+- Contexte: En tant qu'équipe, nous voulons comparer des mesures faites dans les mêmes conditions afin de piloter sur des chiffres fiables.
+- Objectif: Écrire et appliquer un protocole unique, puis re-mesurer l'état initial et l'état actuel.
+- Bonne pratique d eco-conception ciblee: Mesurer avant d'agir, toujours dans les mêmes conditions.
+- KPI associe: Écart entre deux mesures successives du même état ≤ 2 points EcoIndex.
+- Repo ou ecran concerne: `cadrage/02-methode-mesure.md`, scripts `npm run analyze` / `npm run lighthouse`.
+- Critere de reussite: [Protocole](./cadrage/02-methode-mesure.md#4-protocole-à-appliquer-désormais-us9) appliqué, état initial et état actuel re-mesurés et publiés dans les audits.
+- Niveau de priorite: Haute — Effort : 2 j — Mécanisme : tous
+
+## User story 10 - Pagination serveur et dossiers allégés
+
+- Contexte: En tant que superviseur, je veux voir la file active des dossiers sans télécharger les 180 dossiers et leur historique.
+- Objectif: `GET /api/records?page=&limit=20` renvoie une liste allégée (sans notes ni historique). `GET /api/records/:id` renvoie le détail à la demande.
+- Bonne pratique d eco-conception ciblee: Pagination côté serveur, ne transférer que ce qui est affiché.
+- KPI associe: K3 taux d'utilité des données, K4 poids de `/api/records`.
+- Repo ou ecran concerne: `backend/src/index.ts`, `TablePage`.
+- Critere de reussite: Table et détail fonctionnels, navigation entre pages, aucune régression sur les agrégats du dashboard.
+- Niveau de priorite: Haute — Effort : 4 j — Mécanisme : M2
+
+## User story 11 - Rafraîchissement ciblé et conditionnel
+
+- Contexte: En tant qu'utilisateur, je veux des indicateurs à jour sans que l'outil travaille quand je ne le regarde pas.
+- Objectif: Ne rafraîchir que les données de la page affichée, seulement si l'onglet est visible (Page Visibility API), au rythme défini dans Settings. Bouton « Rafraîchir » limité avec `throttle()` (reprise de US5).
+- Bonne pratique d eco-conception ciblee: Pas de polling en arrière-plan, rafraîchissement à la demande.
+- KPI associe: K1 volume et K2 requêtes API par UF, garde-fou G1 fraîcheur.
+- Repo ou ecran concerne: `frontend/src/OpsApp.tsx` (`loadAll`), `frontend/src/lib/throttle.ts`.
+- Critere de reussite: Aucun appel quand l'onglet est caché, G1 respecté, Settings affiche la vraie valeur.
+- Niveau de priorite: Haute — Effort : 3 j — Mécanisme : M1, M3
+
+## User story 12 - Vrai découpage du code par page
+
+- Contexte: En tant qu'utilisateur, je veux ne charger que le code de l'écran utilisé.
+- Objectif: Déplacer chaque page et ses calculs dans son propre fichier (fin de US4).
+- Bonne pratique d eco-conception ciblee: Découpage du code par route.
+- KPI associe: K9 JS transféré au démarrage.
+- Repo ou ecran concerne: `frontend/src/OpsApp.tsx`, `frontend/src/pages/*`.
+- Critere de reussite: Chaque page dans son propre fichier, build vérifié, aucune régression.
+- Niveau de priorite: Moyenne — Effort : 3 j — Mécanisme : M3
+
+## User story 13 - Agrégats côté serveur, moins de re-renders
+
+- Contexte: En tant qu'utilisateur sur un poste modeste, je veux une interface fluide toute la journée.
+- Objectif: Calculer les synthèses par équipe et par statut côté serveur, une fois. Limiter les re-renders (`memo`, découpage de l'état global).
+- Bonne pratique d eco-conception ciblee: Éviter les calculs répétés côté client.
+- KPI associe: K7 temps CPU client.
+- Repo ou ecran concerne: `OpsApp.tsx` (`useMemo` sur `records`), `backend/src/index.ts`.
+- Critere de reussite: Mêmes valeurs affichées, temps CPU réduit.
+- Niveau de priorite: Moyenne — Effort : 3 j — Mécanisme : M3
+
+## User story 14 - Sobriété fonctionnelle (graphiques et logs)
+
+- Contexte: En tant que superviseur, je veux voir l'essentiel en premier, et le détail seulement si j'en ai besoin.
+- Objectif: Avec 2 ou 3 utilisateurs, valider les graphiques vraiment utiles. Afficher ≤ 3 graphiques par défaut, les autres à la demande. N'envoyer que les séries et les logs affichés.
+- Bonne pratique d eco-conception ciblee: Sobriété fonctionnelle, ne pas produire ce qui n'est pas consulté.
+- KPI associe: K6 DOM du dashboard, K10 sobriété fonctionnelle.
+- Repo ou ecran concerne: `DashboardPage`, `AnalyticsPage`, `/api/dashboard`, `/api/analytics`.
+- Critere de reussite: Choix validés par les utilisateurs (fictifs dans l'exercice), DOM réduit, aucune information critique perdue.
+- Niveau de priorite: Moyenne — Effort : 3 j — Mécanisme : M2, M4
+
+## User story 15 - Logs serveur sobres
+
+- Contexte: En tant qu'exploitant, je veux des logs utiles, pas une ligne par requête.
+- Objectif: Niveau de log configurable, pas de log par requête en production. Retirer l'appel `/api/meta` (voir US6).
+- Bonne pratique d eco-conception ciblee: Limiter les écritures et le stockage inutiles.
+- KPI associe: Lignes de log par UF (une par requête aujourd'hui) → 0 hors erreurs.
+- Repo ou ecran concerne: `backend/src/index.ts`, `frontend/src/hooks/usePageMeta.ts`.
+- Critere de reussite: Aucun log de routine en mode production.
+- Niveau de priorite: Basse — Effort : 0,5 j — Mécanisme : M6
+
+## User story 16 - Fiabiliser cache et compression
+
+- Contexte: En tant qu'utilisateur, je veux des données à jour tout en gardant des échanges légers.
+- Objectif: Données API en `no-cache` + `ETag` (réponse `304` si rien n'a changé). Fichiers hashés en cache 1 an `immutable`. `Content-Length` calculé en octets. Fichiers statiques compressés par le serveur (ou pré-compressés au build). Retirer `generatedAt`. Aligner `pollingMs` dans les données.
+- Bonne pratique d eco-conception ciblee: Cache HTTP avec revalidation, compression complète.
+- KPI associe: K1 volume API par UF, garde-fou G1 fraîcheur. Indicateur propre à l'US : part des réponses de polling en `304` ≥ 80 %.
+- Repo ou ecran concerne: `backend/src/index.ts`, `data/analytics.json`.
+- Critere de reussite: Une modification des données est visible au rafraîchissement suivant. GreenIT : cache et compression ✅ sur le serveur Express.
+- Niveau de priorite: Haute — Effort : 2 j — Mécanisme : M1, M5
+
+## User story 17 - Budget de performance « poste ancien »
+
+- Contexte: En tant qu'organisation, nous voulons garder nos postes plus longtemps : l'outil doit rester fluide sur une machine de 5 ans.
+- Objectif: Fixer et vérifier un budget sous bridage CPU ×4 dans Lighthouse, sur le dashboard connecté.
+- Bonne pratique d eco-conception ciblee: Allonger la durée de vie des terminaux (premier poste d'impact dans l'ACV flash).
+- KPI associe: K8 performance sur poste ancien, K9 JS transféré au démarrage.
+- Repo ou ecran concerne: `scripts/lighthouse.mjs`, configuration du build.
+- Critere de reussite: Budget écrit et vérifié à chaque mesure mensuelle.
+- Niveau de priorite: Moyenne — Effort : 2 j — Mécanisme : M3, M4
+
+## User story 18 - Feuille de style d'impression
+
+- Contexte: En tant que superviseur, je veux imprimer une synthèse lisible sans gaspiller de papier.
+- Objectif: Ajouter une feuille `@media print` qui masque navigation et graphiques décoratifs.
+- Bonne pratique d eco-conception ciblee: Fournir une print CSS (seule bonne pratique GreenIT encore en échec).
+- KPI associe: Bonne pratique GreenIT « print CSS » ❌ → ✅.
+- Repo ou ecran concerne: `frontend/src/ops.css`.
+- Critere de reussite: Impression du dashboard sur une page.
+- Niveau de priorite: Basse — Effort : 0,5 j — Mécanisme : M4
 
 ## Notes
 
-- Vous pouvez ajouter d autres user stories si necessaire.
-- Le niveau de detail attendu doit permettre une priorisation exploitable.
+- Les mécanismes M1 à M6 sont définis dans [cadrage/01](./cadrage/01-uf-acv-flash.md).
+- Les KPI K1-K10 et G1-G2 (définition, base, cible) sont dans [cadrage/04](./cadrage/04-kpi.md).
