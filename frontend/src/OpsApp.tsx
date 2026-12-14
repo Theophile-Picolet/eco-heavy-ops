@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { NavLink, Route, Routes } from "react-router-dom";
+import { usePageMeta } from "./hooks/usePageMeta";
 
 type SummaryCard = { label: string; value: string };
 type DashboardPayload = {
   summary: SummaryCard[];
   charts: Array<{ label: string; points: number[] }>;
   logs: Array<{ level: string; message: string; source: string }>;
-  generatedAt: string;
 };
 type RecordRow = {
   id: string;
@@ -65,6 +65,19 @@ const CHART_TITLES = [
   "Traitement prioritaire",
   "Rappels terrain",
 ];
+
+const DashboardPageLazy = lazy(() => import("./pages/Dashboard"));
+const TablePageLazy = lazy(() => import("./pages/Table"));
+const AnalyticsPageLazy = lazy(() => import("./pages/Analytics"));
+const SettingsPageLazy = lazy(() => import("./pages/Settings"));
+
+function LoadingFallback() {
+  return (
+    <main className="ops-loading-shell">
+      <p>Chargement de la page...</p>
+    </main>
+  );
+}
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);
@@ -216,7 +229,7 @@ function Sidebar({
   );
 }
 
-function DashboardPage({
+export function DashboardPage({
   dashboard,
   statusSummary,
   teamSummary,
@@ -237,9 +250,6 @@ function DashboardPage({
             Supervision des demandes, capacite des equipes et signaux a arbitrer
             dans une seule vue.
           </p>
-        </div>
-        <div className="ops-generated-at">
-          Actualise le {formatDateTime(dashboard.generatedAt)}
         </div>
       </section>
 
@@ -377,7 +387,7 @@ function DashboardPage({
   );
 }
 
-function TablePage({ records }: { records: RecordRow[] }) {
+export function TablePage({ records }: { records: RecordRow[] }) {
   const [selectedId, setSelectedId] = useState(records[0]?.id ?? "");
 
   useEffect(() => {
@@ -503,7 +513,7 @@ function TablePage({ records }: { records: RecordRow[] }) {
   );
 }
 
-function AnalyticsPage({
+export function AnalyticsPage({
   analytics,
   teamSummary,
   urgentRecords,
@@ -621,7 +631,7 @@ function AnalyticsPage({
   );
 }
 
-function SettingsPage({ settings }: { settings: SettingsPayload }) {
+export function SettingsPage({ settings }: { settings: SettingsPayload }) {
   return (
     <div className="ops-stack">
       <section className="ops-hero-panel compact">
@@ -711,6 +721,8 @@ function SettingsPage({ settings }: { settings: SettingsPayload }) {
 }
 
 export default function OpsApp() {
+  usePageMeta();
+
   const [sessionToken, setSessionToken] = useState<string | null>(() =>
     window.localStorage.getItem("ops-session"),
   );
@@ -746,7 +758,8 @@ export default function OpsApp() {
     }
 
     loadAll();
-    const timer = window.setInterval(loadAll, 5000);
+    // Polling every 5 minutes (300000ms)
+    const timer = window.setInterval(loadAll, 300000);
     return () => window.clearInterval(timer);
   }, [sessionToken]);
 
@@ -840,34 +853,36 @@ export default function OpsApp() {
     <div className="ops-app">
       <Sidebar summary={dashboard.summary} statusSummary={statusSummary} />
       <main className="ops-content">
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <DashboardPage
-                dashboard={dashboard}
-                statusSummary={statusSummary}
-                teamSummary={teamSummary}
-                urgentRecords={urgentRecords}
-              />
-            }
-          />
-          <Route path="/table" element={<TablePage records={records} />} />
-          <Route
-            path="/analytics"
-            element={
-              <AnalyticsPage
-                analytics={analytics}
-                teamSummary={teamSummary}
-                urgentRecords={urgentRecords}
-              />
-            }
-          />
-          <Route
-            path="/settings"
-            element={<SettingsPage settings={settings} />}
-          />
-        </Routes>
+        <Suspense fallback={<LoadingFallback />}>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <DashboardPageLazy
+                  dashboard={dashboard}
+                  statusSummary={statusSummary}
+                  teamSummary={teamSummary}
+                  urgentRecords={urgentRecords}
+                />
+              }
+            />
+            <Route path="/table" element={<TablePageLazy records={records} />} />
+            <Route
+              path="/analytics"
+              element={
+                <AnalyticsPageLazy
+                  analytics={analytics}
+                  teamSummary={teamSummary}
+                  urgentRecords={urgentRecords}
+                />
+              }
+            />
+            <Route
+              path="/settings"
+              element={<SettingsPageLazy settings={settings} />}
+            />
+          </Routes>
+        </Suspense>
       </main>
     </div>
   );
